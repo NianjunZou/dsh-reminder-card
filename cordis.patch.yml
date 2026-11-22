@@ -1,0 +1,8 @@
+# Bundle patch: mount the reminder card inside the DSH web frame.
+#
+# Purely a client-side overlay: it registers into the frame-wide `shell.overlay`
+# slot, reads no host session/workspace data, and removes its node, stylesheet
+# and listeners on cleanup. Removing this bundle leaves nothing behind.
+- insert:
+    - id: reminder-card
+      name: dsh-reminder-card

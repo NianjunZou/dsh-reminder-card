@@ -1,0 +1,40 @@
+{
+  "name": "dsh-reminder-card",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "A floating reminder card pinned inside the DSH window: one motto, four stage hints.",
+  "main": "./src/index.js",
+  "exports": {
+    ".": {
+      "default": "./src/index.js"
+    },
+    "./package.json": "./package.json",
+    "./client": "./client/client.js",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "src",
+    "client",
+    "locale",
+    "icon.svg",
+    "docs",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "manifestVersion": 1,
+    "engines": {
+      "dsh": ">=0.2.1-alpha.0 <0.3.0-0"
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
