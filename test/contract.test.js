@@ -66,6 +66,11 @@ function fakeContext({ injectThrows = false } = {}) {
 
 /** Load the browser entry once per call, against the supplied globals. */
 function loadEntry() {
+  return loadEntryWith({})
+}
+
+/** Load the entry with some modules overridden (e.g. a real-shaped jsx). */
+function loadEntryWith(overrides) {
   let loaded = null
   globalThis.window = {
     __ModuleLoader__: { load: (spec) => { loaded = spec } },
@@ -77,6 +82,7 @@ function loadEntry() {
   new Function(source)()
   assert.ok(loaded !== null, 'client entry must call __ModuleLoader__.load')
   const require = (name) => {
+    if (name in overrides) return overrides[name]
     if (name === 'react/jsx-runtime') return { jsx: () => null, jsxs: () => null }
     if (name === 'react') return { useCallback: (fn) => fn, useEffect: () => {}, useRef: (v) => ({ current: v }), useState: (v) => [v, () => {}] }
     if (name === 'react-dom') return { createPortal: (node) => node }
@@ -130,4 +136,21 @@ test('a missing slot fails open instead of taking the boot down', () => {
   // The stylesheet is still installed by its own effect and can be disposed.
   for (const effect of [...fake.effects].reverse()) effect.dispose()
   assert.equal(globalThis.document.getElementById('dsh-reminder-card-styles'), null)
+})
+
+test('the blank home shows no strip and keeps the wrapped body in place', () => {
+  const element = (type, props) => ({ type, props })
+  const loadedJsx = { jsx: element, jsxs: element }
+  const api = loadEntryWith({ 'react/jsx-runtime': loadedJsx })
+  const fake = fakeContext()
+  api.apply(fake.ctx)
+  const Frame = fake.registered[0].component
+  const body = { type: 'scroll-body' }
+  const home = Frame({ hero: true, children: body })
+  const started = Frame({ hero: false, children: body })
+  assert.equal(home.props.className, 'drc-layer')
+  assert.equal(home.props.children[0], null, 'no strip on the blank home')
+  assert.equal(home.props.children[1], body)
+  assert.equal(started.props.children[0].props.className, 'drc-strip', 'the strip appears once the session started')
+  assert.equal(started.props.children[1], body, 'the body keeps its position, so it does not remount')
 })

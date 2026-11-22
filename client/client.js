@@ -9,8 +9,7 @@
  *
  *   - the wrapper is `display: contents`, like the shipped whale frame, so the
  *     scroll body stays a direct flex item of the conversation body;
- *   - on the blank home (`hero`) the stages are shown unfolded, once a
- *     session has started the strip stays folded unless the reader opened it;
+ *   - the blank home (`hero`) shows no strip: it has no header to sit under;
  *   - a typing hint still sits in `conversation.composer.dock`.
  *
  * It reads no host session/workspace data; the only thing it stores is this
@@ -195,10 +194,9 @@ window.__ModuleLoader__.load({
      * the reader's own choice, remembered under the card's key, decides.
      */
     function ReminderFrame(props) {
-      const hero = props.hero === true
       const saved = useRef(readPref())
       const [open, setOpen] = useState(saved.current.expanded === true)
-      const shown = hero || open
+      const shown = open
       const toggle = useCallback(() => {
         const next = !shown
         setOpen(next)
@@ -240,7 +238,12 @@ window.__ModuleLoader__.load({
           }, 'tips') : null,
         ],
       })
-      return jsxs('div', { className: 'drc-layer', children: [strip, props.children] })
+      // The blank home has no header or tabs above it, so a strip there sits
+      // alone on the window's top edge, far from the composer. It appears once
+      // the session has a header to sit under. The wrapper and the position of
+      // the children never change between the two phases, so leaving the home
+      // does not remount the scroll body (and the composer with its draft).
+      return jsxs('div', { className: 'drc-layer', children: [props.hero === true ? null : strip, props.children] })
     }
 
     /** 输入时的轻提示：草稿够长才出现，发送或清空即消失。 */

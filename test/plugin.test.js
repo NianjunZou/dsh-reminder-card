@@ -36,7 +36,7 @@ test('the strip mounts below the header through the scroll-body frame and can be
   assert.match(client, /\.drc-layer \{ display: contents; \}/)
   assert.match(client, /\.drc-strip \{[^}]*flex: none;/)
   // A frame layer must hand the wrapped scroll body through, or the chat disappears.
-  assert.match(client, /children: \[strip, props\.children\]/)
+  assert.match(client, /children: \[props\.hero === true \? null : strip, props\.children\]/)
   // Every effect has a disposer, so disabling the plugin leaves no residue.
   assert.match(client, /return \(\) => \{ element\.remove\(\) \}/)
   assert.match(client, /ctx\.effect\(/)
