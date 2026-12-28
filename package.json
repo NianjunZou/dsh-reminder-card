@@ -11,7 +11,8 @@
     },
     "./package.json": "./package.json",
     "./client": "./client/client.js",
-    "./locale/*.json": "./locale/*.json"
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
   },
   "files": [
     "src",
@@ -22,16 +23,19 @@
     "cordis.patch.yml",
     "README.md"
   ],
+  "engines": {
+    "dsh": ">=0.3.0-rc.1 <0.5.0-0"
+  },
   "dsh": {
     "manifestVersion": 1,
-    "engines": {
-      "dsh": ">=0.2.1-alpha.0 <0.3.0-0"
-    },
     "bundle": {
       "patch": "./cordis.patch.yml"
     },
     "client": {
-      "platform": "web"
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
     }
   },
   "scripts": {
