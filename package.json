@@ -1,9 +1,18 @@
 {
   "name": "dsh-reminder-card",
   "version": "0.2.1",
-  "private": true,
+  "private": false,
   "type": "module",
   "description": "A floating reminder card pinned inside the DSH window: one motto, four stage hints.",
+  "author": "nianjunzou",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NianjunZou/dsh-reminder-card.git"
+  },
+  "homepage": "https://github.com/NianjunZou/dsh-reminder-card#readme",
+  "bugs": {
+    "url": "https://github.com/NianjunZou/dsh-reminder-card/issues"
+  },
   "main": "./src/index.js",
   "exports": {
     ".": {

@@ -3,6 +3,7 @@
 ## 0.2.1 - 2026-12-29
 
 - 补齐标准根治理文档、`docs/` 分层设计文档与 `scripts/check.mjs` 自动化门禁，对齐实际挂载槽位（`conversation.hero.frame` 与 `conversation.composer.dock`）及 DSH `0.4.x` 兼容范围。
+- 更新高对比度圆角卡片配色图标（`icon.svg`）并完善开源发布元信息（`package.json`）。
 
 ## 0.2.0 - 2026-11-22
 
