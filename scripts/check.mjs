@@ -15,20 +15,20 @@ const readme = readFileSync(join(root, 'README.md'), 'utf8')
 const hostEntry = readFileSync(join(root, 'src/index.js'), 'utf8')
 const clientSource = readFileSync(join(root, 'client/client.js'), 'utf8')
 
-if (pkg.name !== 'dsh-reminder-card') fail(`Unexpected package.json name: ${pkg.name}`)
+if (pkg.name !== '@pianner/dsh-reminder-card') fail(`Unexpected package.json name: ${pkg.name}`)
 if (!pkg.engines?.dsh || !pkg.engines?.node) fail('package.json missing engines.dsh or engines.node')
 if (pkg.license !== 'MIT') fail(`Expected MIT license, got: ${pkg.license}`)
 for (const scriptName of ['test', 'check']) {
   if (!pkg.scripts?.[scriptName]) fail(`package.json missing scripts.${scriptName}`)
 }
 
-if (!/^\s*name:\s*(['"]?)dsh-reminder-card\1\s*$/m.test(patch)) {
-  fail('cordis.patch.yml must declare name: dsh-reminder-card')
+if (!/^\s*name:\s*(['"]?)@pianner\/dsh-reminder-card\1\s*$/m.test(patch)) {
+  fail("cordis.patch.yml must declare name: '@pianner/dsh-reminder-card'")
 }
 if (!/export\s+const\s+name\s*=/.test(hostEntry) || !/export\s+function\s+apply\s*\(/.test(hostEntry)) {
   fail('src/index.js must use named exports (name, apply)')
 }
-if (!clientSource.includes("id: 'dsh-reminder-card'")
+if (!clientSource.includes("id: '@pianner/dsh-reminder-card'")
   || !clientSource.includes('conversation.hero.frame')
   || !clientSource.includes('conversation.composer.dock')) {
   fail('client/client.js missing expected module id or slot registrations')

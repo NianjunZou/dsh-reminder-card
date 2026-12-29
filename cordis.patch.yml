@@ -5,4 +5,4 @@
 # its stylesheet and slot registrations on cleanup. Removing this bundle leaves nothing behind.
 - insert:
     - id: reminder-card
-      name: dsh-reminder-card
+      name: '@pianner/dsh-reminder-card'

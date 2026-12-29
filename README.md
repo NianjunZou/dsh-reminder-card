@@ -1,4 +1,4 @@
-# `dsh-reminder-card`
+# `@pianner/dsh-reminder-card`
 
 在 DeepSeek Harness（`>=0.3.0-rc.1 <0.5.0-0`）对话窗口内常驻一条轻量工程提醒条：**一句座右铭 + 动手前四阶段要点**。
 
@@ -15,8 +15,8 @@
 
 ## 安装与验证
 
-- **安装**：在 DSH「插件 → 添加插件」选择本仓库根目录（或包名 `dsh-reminder-card`）安装并启用即可，无需手工修改 profile 文件。
-- **停用**：在 DSH 插件管理器停用或移除 `dsh-reminder-card`，宿主数据不受影响。
+- **安装**：在 DSH「插件 → 添加插件」搜索安装 `@pianner/dsh-reminder-card`，或选择本仓库根目录（[GitHub](https://github.com/NianjunZou/dsh-reminder-card)）直接安装并启用即可，无需手工修改 profile 文件。
+- **停用**：在 DSH 插件管理器停用或移除 `@pianner/dsh-reminder-card`，宿主数据不受影响。
 - **本地验证**：
 
 ```sh

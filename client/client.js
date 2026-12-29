@@ -16,7 +16,7 @@
  * card's own expanded flag, under a namespaced key.
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-reminder-card',
+  id: '@pianner/dsh-reminder-card',
   factory: (require) => {
     const module = { exports: {} }
     const exports = module.exports
@@ -25,7 +25,7 @@ window.__ModuleLoader__.load({
     const { jsx, jsxs } = require('react/jsx-runtime')
     const { useCallback, useRef, useState } = require('react')
 
-    /** Plugin name: matches package.json, the client id and the bundle entry. */
+    /** Plugin short name: slot ids and exports. */
     const NS = 'dsh-reminder-card'
     /** Element id of the injected stylesheet, so it installs at most once. */
     const STYLE_ID = 'dsh-reminder-card-styles'

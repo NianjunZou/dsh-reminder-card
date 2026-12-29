@@ -1,7 +1,11 @@
 {
-  "name": "dsh-reminder-card",
-  "version": "0.2.1",
+  "name": "@pianner/dsh-reminder-card",
+  "version": "0.2.2",
   "private": false,
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "type": "module",
   "description": "A floating reminder card pinned inside the DSH window: one motto, four stage hints.",
   "author": "nianjunzou",

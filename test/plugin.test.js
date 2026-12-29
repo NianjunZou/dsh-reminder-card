@@ -13,10 +13,10 @@ const patch = read('cordis.patch.yml')
 
 test('publish identity is three-way coupled', () => {
   // package.json name == client module id == bundle name in the cordis patch.
-  assert.equal(pkg.name, 'dsh-reminder-card')
+  assert.equal(pkg.name, '@pianner/dsh-reminder-card')
   assert.match(client, new RegExp(`id: '${pkg.name}'`))
-  assert.match(patch, new RegExp(`name: ${pkg.name}\\b`))
-  assert.match(client, new RegExp(`const NS = '${pkg.name}'`))
+  assert.match(patch, new RegExp(`name:\\s*['"]?${pkg.name}['"]?\\b`))
+  assert.match(client, new RegExp(`const NS = 'dsh-reminder-card'`))
 })
 
 test('client entry declares the minimal surface', () => {
