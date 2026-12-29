@@ -1,5 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="提醒">
-  <rect x="1.5" y="1.5" width="29" height="29" rx="9" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.55"/>
-  <path d="M9 12.5h14M9 17h9.5M9 21.5h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-  <circle cx="22.5" cy="21.5" r="1.6" fill="currentColor"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36" fill="none" role="img" aria-label="桌面提醒卡">
+  <rect x="4" y="4" width="28" height="28" rx="8" fill="url(#drc_bg)"/>
+  <path d="M11 13.2h14M11 18h9.5M11 22.8h7.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="23.5" cy="22.8" r="1.7" fill="#FFFFFF"/>
+  <defs>
+    <linearGradient id="drc_bg" x1="18" y1="4" x2="18" y2="32" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F59E0B"/>
+      <stop offset="1" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
 </svg>
