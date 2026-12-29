@@ -17,6 +17,7 @@
 
 - **安装**：在 DSH「插件 → 添加插件」搜索安装 `@pianner/dsh-reminder-card`，或选择本仓库根目录（[GitHub](https://github.com/NianjunZou/dsh-reminder-card)）直接安装并启用即可，无需手工修改 profile 文件。
 - **停用**：在 DSH 插件管理器停用或移除 `@pianner/dsh-reminder-card`，宿主数据不受影响。
+- **版本与发布频道**：正式版（如 `0.2.2`）仅发布至 npm `latest` 频道，DSH 插件页默认自动识别并提示更新；仅在发布 `-rc.*` / `-beta.*` 预发布或提前适配下一代 DSH 时按需使用 `--tag next`（用户可在 DSH 插件页「版本信息」勾选「显示预发布版本」安装），正式版不常驻重复的 `next` 标签。
 - **本地验证**：
 
 ```sh
