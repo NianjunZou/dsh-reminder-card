@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Reminder Card",
-    "description": "A floating card in the DSH window: one motto plus the four stages to check before you start."
+    "description": "A floating card in the DSH window: one motto plus the four stages to check before you start.",
+    "detail": "docs/DETAIL.md"
   }
 }

@@ -1,36 +1,44 @@
-# dsh-reminder-card
+# `dsh-reminder-card`
 
-在 DSH 窗口里常驻一张提醒卡：**一句座右铭 + 动手前该过的四个阶段**。
+在 DeepSeek Harness（`>=0.3.0-rc.1 <0.5.0-0`）对话窗口内常驻一条轻量工程提醒条：**一句座右铭 + 动手前四阶段要点**。
 
-- 单独成行，放在会话标题栏下方、消息区上方：挂在 `conversation.hero.frame`（包住会话滚动区的那一层，
-  官方鲸鱼装饰也用它），包装层是 `display: contents`，不改动滚动区布局，也不再占标题栏的宽度。
-- 一行座右铭，点击在原地展开「调研 → 设计 → 编码 → 测试」四步，一步一行（阶段名 + 一句短话，悬停看完整原话），再点收起；
-  展开状态记在插件自己的键下。整条只用灰阶，不借红色等告警色。
-- **空白首页不显示**：新会话的首页（`hero`）上面没有标题栏和标签栏，提醒条会孤零零贴在窗口顶端，所以不显示；
-  发出第一条消息、会话有了标题栏后才出现，并按你上次的选择折叠或展开。
-- **输入提醒**：草稿 ≥ 60 字时，输入框下方的 ambient 条出现一行轻提示（目标 / 最坏结果 / 先验哪个假设），清空或发送即消失。
-- 不读会话 / 工作区数据；停用即移除节点、样式表、监听与槽位注册。
+- **独立成行不占标题栏**：通过 `conversation.hero.frame` 以 `display: contents` 包裹会话滚动区，在标题栏下方、消息区上方独立显示单行座右铭，点击原地展开「调研 → 设计 → 编码 → 测试」四步要点；展开偏好保存在 `dsh-reminder-card:v1`。
+- **空白首页自动隐身**：新建会话的空白首页（`hero === true`）隐藏提醒条且保持子节点位置不变，避免离开首页时重挂载滚动区与输入框草稿。
+- **输入长草稿轻提示**：通过 `conversation.composer.dock` 在草稿达到 60 字符时展示单行提示，发送或清空即消失。
+- **零宿主数据读写**：仅依赖 `slots` 服务，停用即彻底卸载样式与槽位注册。
 
 ## 座右铭
 
 > 君子慎始，差若毫厘，谬以千里。——《礼记 · 经解》
 
-改文案见 `client/client.js` 顶部的 `QUOTE` / `ATTRIB` / `TIPS`。
+文案定义位于 [client/client.js](client/client.js) 顶部的 `QUOTE` / `ATTRIB` / `TIPS`。
 
-## 安装（开发态）
+## 安装与验证
 
-```bash
-cd ~/.dsh/profiles/desktop
-# package.json 的 dependencies 加 link:，dsh.profile.bundles 加一项
-pnpm install --no-frozen-lockfile --config.confirmModulesPurge=false
-# 重启 DSH
+- **安装**：在 DSH「插件 → 添加插件」选择本仓库根目录（或包名 `dsh-reminder-card`）安装并启用即可，无需手工修改 profile 文件。
+- **停用**：在 DSH 插件管理器停用或移除 `dsh-reminder-card`，宿主数据不受影响。
+- **本地验证**：
+
+```sh
+npm run check
+npm test
+npm pack --dry-run --ignore-scripts
 ```
 
-## 停用
+## 文档导航
 
-从 `dsh.profile.bundles` 移除 `dsh-reminder-card` 后重启；宿主数据不受影响。
+- 代理工程协作指南：[AGENTS.md](AGENTS.md)
+- 插件边界契约：[PLUGIN-CONTRACT.md](PLUGIN-CONTRACT.md)
+- 贡献指南：[CONTRIBUTING.md](CONTRIBUTING.md)
+- 安全策略：[SECURITY.md](SECURITY.md)
+- 设计文档总目录：[docs/README.md](docs/README.md)
+  - 主设计文档：[docs/DESIGN.md](docs/DESIGN.md)
+  - 专题一（槽位生命周期与阶段提示）：[docs/design/01-overlay-lifecycle-and-stage-hints.md](docs/design/01-overlay-lifecycle-and-stage-hints.md)
+  - 外部契约真源：[docs/CONTRACTS.md](docs/CONTRACTS.md)
+  - 研发合规基线：[docs/STANDARDS.md](docs/STANDARDS.md)
+- 插件详情页：[docs/DETAIL.md](docs/DETAIL.md) / [docs/DETAIL.zh.md](docs/DETAIL.zh.md)
+- 变更日志：[CHANGELOG.md](CHANGELOG.md)
 
-## 变更
+## License
 
-- **0.2.0（2026-11-22）**：提醒从标题栏（`conversation.session.header.actions`）移到标题栏下方单独一行
-  （`conversation.hero.frame`），点开在原地展开四步流程，不再弹浮层；空白首页不显示。
+MIT — 见 [LICENSE](LICENSE)。

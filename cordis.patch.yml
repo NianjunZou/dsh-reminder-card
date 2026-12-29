@@ -1,8 +1,8 @@
-# Bundle patch: mount the reminder card inside the DSH web frame.
+# Bundle patch: mount the reminder strip (`conversation.hero.frame`) and typing hint
+# (`conversation.composer.dock`) inside the DSH conversation view.
 #
-# Purely a client-side overlay: it registers into the frame-wide `shell.overlay`
-# slot, reads no host session/workspace data, and removes its node, stylesheet
-# and listeners on cleanup. Removing this bundle leaves nothing behind.
+# Purely a client-side overlay: reads no host session/workspace data, and removes
+# its stylesheet and slot registrations on cleanup. Removing this bundle leaves nothing behind.
 - insert:
     - id: reminder-card
       name: dsh-reminder-card

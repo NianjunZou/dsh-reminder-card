@@ -1,78 +1,107 @@
-# 设计记录：dsh-reminder-card
+---
+id: dsh-reminder-card-design
+title: 'dsh-reminder-card 系统设计文档'
+status: active
+version: 0.2.1
+target_host: 'DeepSeek Harness >=0.3.0-rc.1 <0.5.0-0'
+updated: 2026-12-29
+---
 
-## 目标
+# `dsh-reminder-card` 系统设计文档
 
-把原本的 macOS 常驻卡片（`桌面提醒.app`）搬进 DSH 窗口内：一句座右铭 + 动手前该过的四个阶段。
+> **文档规范声明**：本文档参照 Google Engineering Design Doc 与 Apache Hadoop Specification 结构编写。文中 **MUST / MUST NOT / SHOULD / MAY** 遵循 RFC 2119 规范语义。核心挂载与生命周期细节见 [专题一](design/01-overlay-lifecycle-and-stage-hints.md)。
 
-## 边界
+---
 
-| 项 | 结论 |
-| --- | --- |
-| 挂载点 | `conversation.session.header.actions`（`kind: list`, `scope: session`，无 occupant）——紧跟会话标题，不与窗口控件抢位置 |
-| 读取宿主数据 | 无。不碰 session / workspace / selection |
-| 自有存储 | `localStorage['dsh-reminder-card:v1']`，只放卡片位置与展开状态 |
-| 清理 | 样式表节点、槽位注册、指针监听全部由 `ctx.effect` 的 disposer 移除 |
-| 失败策略 | 槽位缺失或改名时 `console.warn` 后 fail open，不影响 web boot |
-| 与 .app 关系 | 并存。插件管 DSH 窗口内，.app 管系统级浮窗 |
+## 1. 背景与定位（Context & Scope）
 
-## 为什么不是 shell.overlay
+`dsh-reminder-card` 将“开工前先审视问题与阶段”的工程提醒条嵌入 DeepSeek Harness 对话视图，在不挤占会话标题栏宽度、不读写任何宿主业务数据的前提下，提供常驻座右铭、可原地展开的四阶段检查清单以及长草稿轻提示。
 
-三个约束互相拉扯：**常驻**（跨会话一直在）、**显眼**（在视线高度）、**不挡**（不盖内容）。
+### 1.1 目标（Goals）
+- **G1 — 零标题栏占用**：通过 `conversation.hero.frame` 在会话标题栏下方独立成行渲染提醒条，绝不与标题或窗口按钮竞争水平空间。
+- **G2 — 首页隐身且草稿不丢失**：空白首页（`hero === true`）不显示提醒条，同时保持包装结构与 `props.children` 索引恒定，进入对话时不触发滚动区和输入框重挂载。
+- **G3 — 零宿主侵入与可逆卸载**：仅依赖 `slots` 服务，所有样式与槽位由 `ctx.effect` 托管并在停用时全量清除。
 
-- `shell.overlay`：docs 说是 badge / toast / status pill 的 click-through 层，420px 大卡不属于它；
-- `conversation.composer.dock`（试过）：输入框下方 ambient 条，实测落在最底部状态栏，和 tok/s 抢位置，太不显眼；
-- `conversation.session.header.utilities`（试过）：右对齐，直接顶到窗口控件上，挤占标题栏右侧；
-- `conversation.session.header.actions`（采用）：文档写明是「Title-adjacent」，紧跟标题、在控件左侧，视线高度且不挡。
+### 1.2 非目标（Non-Goals）
+- **NG1 — 不接入后端或读写宿主状态**：不读取会话列表、工作区路径或消息正文，不注册 Host 服务或工具。
+- **NG2 — 不渲染阻断式浮层或告警红点**：仅使用中性灰阶语义 token，不使用 `--dsw-alias-state-error-*` 等告警色。
 
-视觉上也按产品自己的配方来：
+---
 
-- 标题栏里那枚用 `--dsw-alias-label-primary` + 2px `--dsw-alias-brand-primary` 竖线 + 宋体，把权重提上来；hover 走 `--dsw-alias-interactive-bg-hover`；
-- 浮层抄 `stat-dialog.module.css`（`--dsw-specific-menu`、`--dsw-menu-backdrop-filter`、`--dsw-elevation-prominent`、`--dsw-radius-lg`、12/18 字号行高）；
-- 没有任何颜色字面量，全部走 `--dsw-alias-*` 语义 token。
+## 2. 系统全景架构与模块拓扑
 
-## 声明面
+### 2.1 系统架构图
 
-`exports.inject = ['slots']` —— 只有这一个服务，无可选服务、无包到达边、无 peer 依赖。
-`client/client.js` 用 `require` 只取平台种子（`react`、`react/jsx-runtime`）。
+```mermaid
+flowchart LR
+  subgraph HOST["DSH Web Client Host (>=0.3.0-rc.1)"]
+    SLOTS["ctx.slots (conversation.hero.frame / conversation.composer.dock)"]
+    TOKENS["CSS Tokens (--dsw-alias-* / --dsh-chat-content-width)"]
+  end
 
-## 版本证据
+  subgraph PLUGIN["dsh-reminder-card (Client-Only ESM)"]
+    HOSTENTRY["src/index.js<br/>Bundle 登记入口 (name + empty apply)"]
+    CLIENT["client/client.js<br/>installStyles · ReminderFrame · DraftHint"]
+    PREF["localStorage['dsh-reminder-card:v1']<br/>{ expanded: boolean }"]
+  end
 
+  HOSTENTRY -.Bundle 装配.-> CLIENT
+  SLOTS <--> CLIENT
+  TOKENS -.主题继承.-> CLIENT
+  CLIENT <--> PREF
 ```
-Runtime: DSH desktop 0.2.1-rc.3（/Applications/DeepSeek Harness.app）
-Web source: ~/deepseek-harness
-Requested ref: dsh-v0.2.1-alpha.5 (本地最新 tag)
-Resolved commit: 1517a4dbca
-```
 
-源码 checkout 落后于运行版本（rc.3 > alpha.5），`conversation.composer.dock` 的存在性与 register 选项
-按 alpha.5 的 slot catalog 对齐，实际渲染必须在运行窗口里看一眼 —— **当前状态：verification-gap，待 live 验证**。
-（本机 GUI 走 401 授权，Playwright 无法直接附着，live lane 只能靠用户在窗口里确认。）
+### 2.2 模块职责映射表
 
-## 时机（v0.1 的两处提醒）
+| 模块文件 | 职责边界 | 所属专题 |
+|---|---|---|
+| [src/index.js](../src/index.js) | 导出具名 `name = 'dsh-reminder-card'` 与空 `apply()`，供 DSH Bundle 加载器登记插件行。 | 总览 |
+| [client/client.js](../client/client.js) | `inject = ['slots']`；注入唯一 `<style id="dsh-reminder-card-styles">`、挂载 `ReminderFrame`（`conversation.hero.frame`）与 `DraftHint`（`conversation.composer.dock`），持久化展开开关至 `dsh-reminder-card:v1`。 | [专题一](design/01-overlay-lifecycle-and-stage-hints.md) |
 
-| 时机 | 信号 | 行为 | 退让 |
-| --- | --- | --- | --- |
-| 会话开局 | `useChat(s => s.legacy.nodes.length) === 0` | 浮层自动展开，四点直接可读 | 敲第一个字即收起，不写偏好 |
-| 正在输入 | `useInput(s => s.draft.length) >= 60` | composer dock 出现一行轻提示 | 清空 / 发送即消失 |
+---
 
-两条都只读宿主快照、不写宿主数据；`useChat` 形状不匹配时返回 -1，开局提醒自动不生效（fail open），不影响其余功能。
+## 3. 核心系统不变量（Core Invariants）
 
-## 已知修复
+1. **最小声明面不变量**：`client/client.js` **MUST** 仅声明 `exports.inject = ['slots']`，**MUST NOT** 读取或写入任何宿主会话、工作区或任务状态。
+2. **布局中性与树稳态不变量**：`ReminderFrame` 外层 `.drc-layer` **MUST** 使用 `display: contents`，且 `hero` 与非 `hero` 态 **MUST** 维持 `children: [props.hero === true ? null : strip, props.children]` 的固定位置，防止滚动体与输入框重挂载。
+3. **中性色令牌不变量**：样式表 **MUST** 仅使用 `--dsw-*` 语义 token，**MUST NOT** 出现颜色字面量或 `state-error` 告警色。
+4. **Fail-Open 与停用无残留不变量**：目标槽位缺失或注册失败时 **MUST** 仅告警跳过而不阻断 web boot；停用时 **MUST** 撤回所有槽位注册并删除注入 `<style>` 节点。
 
-- **会话切换后展开态丢失**：`expanded` 被记忆，但 header per-Session 重挂载后 anchor 为 null，
-  面板不渲染、点一次反而变成「收起」——改为 mount/resize 时重新测量锚点（`reposition`）。
-- **updater 里有副作用**：`setOpen(updater)` 内部调 `setAnchor` / 写 localStorage，StrictMode 下会双跑；
-  改为先算后设。
-- **标题栏拖拽区吞点击**：`.drc-pill` / `.drc-panel` 显式 `-webkit-app-region: no-drag`。
+---
 
-## 验证
+## 4. 核心子系统专题索引
 
-- 静态 lane：三条（身份三元耦合 / 声明面 / 无本机路径与凭证）。
-- contract lane：`test/contract.test.js` 用假 `ctx` 跑真实 factory——注册的 slot 名、id 与 order，
-  cleanup 撤注册与样式，槽缺失时 fail open。
-- live lane：本机 GUI 走 401，Playwright 无法附着 → **verification-gap**，只能由窗口肉眼确认。
+1. **[专题一：阅读条与输入提示的槽位挂载及可逆生命周期](design/01-overlay-lifecycle-and-stage-hints.md)** — `ReminderFrame` 状态表现、`DraftHint` 触发阈值、本地偏好读写与清理矩阵。
 
-## 待确认
+---
 
-- 卡片在 `shell.overlay` 层的 z-index 与实际遮挡关系（是否压住命令面板、对话框）。
-- 缩放到小窗口时 420px 宽是否需要自适应。
+## 5. 安全、隐私与风控模型（Security, Privacy & Compliance）
+
+- **零宿主接触**：不访问 `localStorage` 宿主业务键，不请求网络，不注册任何后端路由。
+- **单一私有偏好键**：仅在 `dsh-reminder-card:v1` 下读写 `{ expanded }` 布尔值，解析损坏时静默回退默认折叠态，存储受阻时安全忽略。
+
+---
+
+## 6. 架构决策记录（ADRs & Alternatives Considered）
+
+| ADR | 决策 | 否决的备选方案与原因 |
+|---|---|---|
+| **ADR-001** | 挂载 `conversation.hero.frame`（`display: contents`）而非标题栏 `conversation.session.header.actions` | 否决 **标题栏内嵌胶囊或 `shell.overlay` 浮窗**（标题栏按钮会与会话操作抢宽度；`shell.overlay` 易遮挡对话与命令面板；`hero.frame` 独立成行且布局零侵入） |
+| **ADR-002** | 空白首页返回 `[null, props.children]` 保持子节点索引不变 | 否决 **首页直接返回裸 `props.children`**（切换出首页时外层节点变化会导致 React 卸载重建滚动区并清空输入框草稿） |
+| **ADR-003** | 每个槽位独立包入 `try/catch` Fail-Open 挂载 | 否决 **注册抛错向上冒泡**（DSH web boot 为全有或全无门禁，单个装饰性槽位变动不应影响整个应用启动） |
+
+---
+
+## 7. 兼容性、迁移与回滚设计（Compatibility, Migration & Rollback）
+
+- **版本兼容**：`engines.dsh` 声明 `>=0.3.0-rc.1 <0.5.0-0`；仅使用稳定 `slots` 接口与主题变量，兼容 DSH `0.3.x` 与 `0.4.x`。
+- **零损失回滚**：在 DSH 插件管理器停用或移除 `dsh-reminder-card` 即撤回全部 DOM 与样式，不涉及任何宿主数据迁移。
+
+---
+
+## 8. 测试与验收策略（Testing & Verification Strategy）
+
+1. **静态与门禁校验（[scripts/check.mjs](../scripts/check.mjs)）**：校验 `package.json`、`cordis.patch.yml`、真实槽位挂载与清理代码特征、`README.md` 治理链接、`locale/*.json` 与 `DETAIL*.md`、图标、文档完整性、相对链接、防泄漏及 JS 语法。
+2. **自动化单测（`test/*.test.js`，12 项 `node:test` 用例）**：
+   - [plugin.test.js](../test/plugin.test.js)：三元身份耦合（`package.json` / `cordis.patch.yml` / `client` id）、最小声明面 `['slots']`、`display: contents` 与稳定 children 索引、单一存储键、双语元数据、无本机路径/密钥、无字面色值与四步栅格样式。
+   - [contract.test.js](../test/contract.test.js)：假宿主环境下验证 `conversation.hero.frame` 与 `conversation.composer.dock` 挂载、`dispose()` 全量移除节点与样式、槽位缺失 fail-open 以及 `hero` 切换时滚动体位置不变。
